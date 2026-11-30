@@ -1,4 +1,4 @@
-# Render blueprint for the Molecule Bench relay. Add ANTHROPIC_API_KEY in the Render dashboard
+# Render blueprint for the Molecule Bench relay (code in relay/). Add ANTHROPIC_API_KEY in the Render dashboard
 # (Environment). It is never written in this repository.
 services:
   - type: web

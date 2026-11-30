@@ -49,7 +49,7 @@ ANTHROPIC_API_KEY=... node server.mjs
 npm test
 ```
 
-`npm test` runs offline and calls no API. `render.yaml` deploys the relay on Render.
+`npm test` runs offline and calls no API. `render.yaml` (at the repository root) deploys the relay on Render.
 
 ## AI tools used
 
