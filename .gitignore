@@ -1,0 +1,21 @@
+# Android / Gradle
+MoleculeBench/local.properties
+MoleculeBench/.gradle/
+MoleculeBench/build/
+MoleculeBench/app/build/
+*.apk
+# Secrets : jamais dans le dépôt
+.env
+*.key
+relay/node_modules/
+preuves/
+# Notes de travail internes (français, chemins locaux) : pas dans le dépôt
+CAHIER.md
+# Fichiers d'agent et skills copiés par pico-cli (contenu PICO, chemins locaux)
+MoleculeBench/.claude/
+MoleculeBench/.pico/
+MoleculeBench/.pico-env.json
+MoleculeBench/CLAUDE.md
+MoleculeBench/PICO-SPATIAL-AGENTIC-TOOLS.AGENTS.md
+MoleculeBench/.kotlin/
+.DS_Store

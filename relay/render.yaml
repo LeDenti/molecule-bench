@@ -1,0 +1,15 @@
+# Render blueprint for the Molecule Bench relay. Add ANTHROPIC_API_KEY in the Render dashboard
+# (Environment). It is never written in this repository.
+services:
+  - type: web
+    name: molecule-bench-relay
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: relay
+    buildCommand: npm install --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

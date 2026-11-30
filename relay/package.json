@@ -1,0 +1,19 @@
+{
+  "name": "molecule-bench-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Relay between the Molecule Bench PICO app and Claude. Holds the API key; the app never sees it.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "zod": "^4.6.7"
+  }
+}

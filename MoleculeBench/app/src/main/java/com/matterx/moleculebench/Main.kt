@@ -1,0 +1,28 @@
+package com.matterx.moleculebench
+
+import androidx.compose.ui.unit.dp
+import com.matterx.moleculebench.content.MOLECULE_WINDOW_ID
+import com.matterx.moleculebench.content.MoleculeVolume
+import com.matterx.moleculebench.content.Shelf
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
+import com.pico.spatial.ui.foundation.dsl.Form
+import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
+import com.pico.spatial.ui.foundation.dsl.WindowContainer
+import com.pico.spatial.ui.foundation.dsl.WindowContainerSize
+
+fun mainApp(scope: SpatialAppScope) =
+    with(scope) {
+        // Planar shelf, opened at launch (declared in AndroidManifest.xml).
+        DefaultWindowContainer {
+            PicoTheme { Shelf() }
+        }
+        // One volumetric window per opened molecule.
+        WindowContainer(
+            MOLECULE_WINDOW_ID,
+            form = Form.Volumetric,
+            defaultSize = WindowContainerSize(width = 900.dp, height = 900.dp, depth = 900.dp),
+        ) {
+            MoleculeVolume(this.bundle)
+        }
+    }
