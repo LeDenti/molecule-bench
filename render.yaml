@@ -13,3 +13,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Render asks for this value when the blueprint is created; it never lives in the repository.
+      - key: ANTHROPIC_API_KEY
+        sync: false
