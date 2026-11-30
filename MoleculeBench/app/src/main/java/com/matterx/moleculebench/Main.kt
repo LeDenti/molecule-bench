@@ -3,6 +3,8 @@ package com.matterx.moleculebench
 import androidx.compose.ui.unit.dp
 import com.matterx.moleculebench.content.MOLECULE_WINDOW_ID
 import com.matterx.moleculebench.content.MoleculeVolume
+import com.matterx.moleculebench.content.REACTION_WINDOW_ID
+import com.matterx.moleculebench.content.ReactionVolume
 import com.matterx.moleculebench.content.Shelf
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
@@ -24,5 +26,13 @@ fun mainApp(scope: SpatialAppScope) =
             defaultSize = WindowContainerSize(width = 900.dp, height = 900.dp, depth = 900.dp),
         ) {
             MoleculeVolume(this.bundle)
+        }
+        // A computed reaction path, played live.
+        WindowContainer(
+            REACTION_WINDOW_ID,
+            form = Form.Volumetric,
+            defaultSize = WindowContainerSize(width = 1000.dp, height = 1000.dp, depth = 1000.dp),
+        ) {
+            ReactionVolume()
         }
     }

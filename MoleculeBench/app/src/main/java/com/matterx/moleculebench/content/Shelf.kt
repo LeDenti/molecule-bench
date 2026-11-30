@@ -44,6 +44,12 @@ fun Shelf() {
                     "drag it to turn it, tap an atom to name it, open several side by side.",
                 fontSize = 22.sp,
             )
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { navigator.openWindowContainer(REACTION_WINDOW_ID, "aspirin-hydrolysis") },
+            ) {
+                Text(text = "Live reaction: aspirin + water (computed path, see bonds break and form)", fontSize = 22.sp)
+            }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(4),
                 modifier = Modifier.fillMaxWidth().weight(1f),

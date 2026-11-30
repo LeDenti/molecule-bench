@@ -18,9 +18,9 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /** Ball-and-stick style: atom radius in ångström, CPK-like colours. */
-private data class ElementStyle(val radius: Float, val color: Color4)
+internal data class ElementStyle(val radius: Float, val color: Color4)
 
-private val STYLES = mapOf(
+internal val STYLES = mapOf(
     "H" to ElementStyle(0.25f, Color4(0.92f, 0.92f, 0.92f, 1f)),
     "C" to ElementStyle(0.38f, Color4(0.25f, 0.25f, 0.27f, 1f)),
     "N" to ElementStyle(0.36f, Color4(0.20f, 0.35f, 0.95f, 1f)),
@@ -30,8 +30,8 @@ private val STYLES = mapOf(
     "F" to ElementStyle(0.32f, Color4(0.55f, 0.90f, 0.30f, 1f)),
     "Cl" to ElementStyle(0.42f, Color4(0.15f, 0.85f, 0.20f, 1f)),
 )
-private val FALLBACK = ElementStyle(0.40f, Color4(0.85f, 0.40f, 0.85f, 1f))
-private const val BOND_RADIUS_A = 0.09f
+internal val FALLBACK = ElementStyle(0.40f, Color4(0.85f, 0.40f, 0.85f, 1f))
+internal const val BOND_RADIUS_A = 0.09f
 private const val MULTI_BOND_OFFSET_A = 0.13f
 
 /**
@@ -39,7 +39,7 @@ private const val MULTI_BOND_OFFSET_A = 0.13f
  * molecule; each atom or bond only sets its own transform. Creating these resources is what costs time
  * on the device (about 300 ms each on the emulator), so sharing them keeps window opening fast.
  */
-private object SharedResources {
+internal object SharedResources {
     val sphere: MeshResource by lazy { MeshResource.createSphere(1f) }
     val cylinder: MeshResource by lazy { MeshResource.createCylinder(1f, 1f) }
     val hitSphere: ShapeResource by lazy { ShapeResource.createSphere(1.3f) }
