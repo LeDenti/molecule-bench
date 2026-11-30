@@ -18,6 +18,18 @@ data class Answer(val text: String, val atoms: List<Int>, val label: String)
 object AskClient {
     val enabled: Boolean get() = BuildConfig.RELAY_URL.isNotBlank()
 
+    /** Wakes the relay early (free hosting sleeps when idle), so the first question answers fast. */
+    suspend fun warmUp() = withContext(Dispatchers.IO) {
+        if (!enabled) return@withContext
+        runCatching {
+            val c = URL(BuildConfig.RELAY_URL.trimEnd('/') + "/health").openConnection() as HttpURLConnection
+            c.connectTimeout = 10_000
+            c.readTimeout = 60_000
+            c.inputStream.use { it.readBytes() }
+            c.disconnect()
+        }
+    }
+
     suspend fun ask(moleculeId: String, question: String): Result<Answer> = withContext(Dispatchers.IO) {
         runCatching {
             val connection = (URL(BuildConfig.RELAY_URL.trimEnd('/') + "/ask").openConnection() as HttpURLConnection)

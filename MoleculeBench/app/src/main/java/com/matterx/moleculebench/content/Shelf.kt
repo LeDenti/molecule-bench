@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.matterx.moleculebench.ask.AskClient
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ fun Shelf() {
     val context = LocalContext.current
     val navigator = LocalSpatialNavigator.current
     val molecules = MoleculeLibrary.all(context)
+    LaunchedEffect(Unit) { AskClient.warmUp() }
     PicoTheme {
         Column(
             modifier = Modifier.fillMaxSize().padding(32.dp),

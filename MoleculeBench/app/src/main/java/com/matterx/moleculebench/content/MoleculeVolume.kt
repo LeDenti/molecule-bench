@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,7 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import kotlinx.coroutines.launch
 
 private const val DEGREES_PER_PIXEL = 0.25f
+private const val IDLE_DEGREES_PER_SECOND = 12f
 
 /** Questions offered as buttons: no keyboard needed in a headset. */
 private val QUESTIONS = listOf(
@@ -69,6 +72,17 @@ fun MoleculeVolume(bundle: Bundle?) {
     var pitch by remember { mutableFloatStateOf(-10f) }
     var caption by remember { mutableStateOf(molecule.about) }
     var busy by remember { mutableStateOf(false) }
+    // The molecule turns slowly on its own until the user takes it in hand.
+    var spinning by remember { mutableStateOf(true) }
+    LaunchedEffect(spinning) {
+        var last = 0L
+        while (spinning) {
+            withFrameNanos { now ->
+                if (last != 0L) yaw += (now - last) / 1_000_000_000f * IDLE_DEGREES_PER_SECOND
+                last = now
+            }
+        }
+    }
 
     fun light(atoms: List<Int>) {
         entity.value?.highlight(atoms)
@@ -82,6 +96,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                         val m = entity.value ?: return@detectSpatialTapGesture
                         val index = m.atomIndexOf(tap.targetEntity)
                         if (index < 0) return@detectSpatialTapGesture
+                        spinning = false
                         m.highlight(listOf(index))
                         val symbol = m.molecule.atoms[index].element
                         val bonded = m.molecule.bonds.count { it.a == index || it.b == index }
@@ -90,6 +105,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                     }
                 }.pointerInput(Unit) {
                     detectSpatialDragGesture(context, TargetEntity.any()) { drag ->
+                        spinning = false
                         yaw += drag.dragAmount.x * DEGREES_PER_PIXEL
                         pitch = (pitch + drag.dragAmount.y * DEGREES_PER_PIXEL).coerceIn(-85f, 85f)
                     }
@@ -115,6 +131,11 @@ fun MoleculeVolume(bundle: Bundle?) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(text = molecule.name, fontSize = 32.sp, color = Color.White)
+                Text(
+                    text = "Drag to turn it · tap an atom · tap a group · ask Claude",
+                    fontSize = 14.sp,
+                    color = Color(0xFF9FA4AE),
+                )
                 Text(text = caption, fontSize = 19.sp, color = Color(0xFFE6E6E6))
                 if (molecule.groups.isNotEmpty()) {
                     // Number repeated groups ("Carboxylic acid 1", "… 2") so each button is distinct.
@@ -130,6 +151,13 @@ fun MoleculeVolume(bundle: Bundle?) {
                         }
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            Button(onClick = {
+                                entity.value?.clearHighlight()
+                                caption = molecule.about
+                                spinning = true
+                            }) { Text(text = "Reset", fontSize = 16.sp) }
+                        }
                         items(molecule.groups.indices.toList()) { i ->
                             val group = molecule.groups[i]
                             Button(onClick = {
