@@ -2,6 +2,7 @@ package com.matterx.moleculebench.molecule
 
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.HoverEffectComponent
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.TransformComponent
@@ -40,21 +41,34 @@ private const val MULTI_BOND_OFFSET_A = 0.13f
  * on the device (about 300 ms each on the emulator), so sharing them keeps window opening fast.
  */
 internal object SharedResources {
-    val sphere: MeshResource by lazy { MeshResource.createSphere(1f) }
-    val cylinder: MeshResource by lazy { MeshResource.createCylinder(1f, 1f) }
-    val hitSphere: ShapeResource by lazy { ShapeResource.createSphere(1.3f) }
-    val physics: PhysicsMaterialResource by lazy { PhysicsMaterialResource() }
+    // Every shared resource is made global: without toGlobal() the SDK releases a resource as soon as no
+    // live component holds it (a window closing, or the only pink atom being switched back), and the next
+    // ModelComponent built with it crashes with "closed PhysicallyBasedMaterial".
+    val sphere: MeshResource by lazy { MeshResource.createSphere(1f).apply { toGlobal() } }
+    val cylinder: MeshResource by lazy { MeshResource.createCylinder(1f, 1f).apply { toGlobal() } }
+    val hitSphere: ShapeResource by lazy { ShapeResource.createSphere(1.3f).apply { toGlobal() } }
+    val physics: PhysicsMaterialResource by lazy { PhysicsMaterialResource().apply { toGlobal() } }
+    private val hitSpheresM = HashMap<Int, ShapeResource>()
     private val elementMaterials = HashMap<String, PhysicallyBasedMaterial>()
+
+    /** A hit sphere already sized in metres (cached to the millimetre), for entities that carry no scale. */
+    fun hitSphereM(radiusM: Float): ShapeResource {
+        val mm = (radiusM * 1000f).toInt().coerceAtLeast(1)
+        return hitSpheresM.getOrPut(mm) { ShapeResource.createSphere(mm / 1000f).apply { toGlobal() } }
+    }
+
     val bondMaterial: PhysicallyBasedMaterial by lazy {
         PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor(Color4(0.70f, 0.70f, 0.72f, 1f))
             setRoughness(0.5f)
+            toGlobal()
         }
     }
     val highlightMaterial: PhysicallyBasedMaterial by lazy {
         PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor(Color4(1.0f, 0.22f, 0.72f, 1f))
             setRoughness(0.2f)
+            toGlobal()
         }
     }
 
@@ -62,6 +76,7 @@ internal object SharedResources {
         PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor((STYLES[element] ?: FALLBACK).color)
             setRoughness(0.35f)
+            toGlobal()
         }
     }
 }
@@ -74,6 +89,8 @@ internal object SharedResources {
 class MoleculeEntity(val molecule: Molecule, targetSizeM: Float = 0.32f) : Entity() {
     val scaleMPerA: Float
     private val atomEntities = ArrayList<Entity>()
+    private val atomMeshes = ArrayList<Entity>()
+    private val atomPinks = ArrayList<Entity>()
     private val highlighted = HashSet<Int>()
 
     init {
@@ -90,25 +107,45 @@ class MoleculeEntity(val molecule: Molecule, targetSizeM: Float = 0.32f) : Entit
         val startNs = System.nanoTime()
         molecule.atoms.forEachIndexed { i, atom ->
             val style = STYLES[atom.element] ?: FALLBACK
-            val atomEntity = Entity().apply {
-                setName("atom-$i")
+            // The atom itself carries no scale: its hit sphere is sized in metres, so the hit area is right
+            // whether or not collision shapes follow the transform scale. The visible ball is a scaled child.
+            val radiusM = style.radius * scaleMPerA
+            val mesh = Entity().apply {
+                setName("atom-$i-mesh")
                 components[ModelComponent::class.java] =
                     ModelComponent(SharedResources.sphere, SharedResources.material(atom.element))
-                components[TransformComponent::class.java]!!.apply {
-                    setPosition(
-                        Vector3((atom.x - cx) * scaleMPerA, (atom.y - cy) * scaleMPerA, (atom.z - cz) * scaleMPerA)
-                    )
-                    setScaleVector(Vector3(style.radius * scaleMPerA))
-                }
+                components[TransformComponent::class.java]!!.setScaleVector(Vector3(radiusM))
+            }
+            // The pink ball is built once and only shown or hidden. Swapping ModelComponents instead would
+            // let the SDK release a material no other entity holds, and the next swap would then crash with
+            // "closed PhysicallyBasedMaterial" (seen when tapping the same atom twice).
+            val pink = Entity().apply {
+                setName("atom-$i-pink")
+                components[ModelComponent::class.java] =
+                    ModelComponent(SharedResources.sphere, SharedResources.highlightMaterial)
+                components[TransformComponent::class.java]!!.setScaleVector(Vector3(radiusM * 1.02f))
+                enabled = false
+            }
+            val atomEntity = Entity().apply {
+                setName("atom-$i")
+                components[TransformComponent::class.java]!!.setPosition(
+                    Vector3((atom.x - cx) * scaleMPerA, (atom.y - cy) * scaleMPerA, (atom.z - cz) * scaleMPerA)
+                )
                 // Makes the atom hittable by gaze/hand/ray for tap and drag gestures.
                 components.set(InteractableComponent())
+                // Lights the atom under the gaze, hand ray or mouse, so the user sees what a tap will hit.
+                components.set(HoverEffectComponent())
                 components.set(
                     CollisionComponent(
-                        collisionShape = listOf(SharedResources.hitSphere),
+                        collisionShape = listOf(SharedResources.hitSphereM(radiusM * 1.3f)),
                         physicsMaterial = SharedResources.physics,
                     )
                 )
+                addChild(mesh)
+                addChild(pink)
             }
+            atomMeshes.add(mesh)
+            atomPinks.add(pink)
             atomEntities.add(atomEntity)
             addChild(atomEntity)
         }
@@ -164,15 +201,16 @@ class MoleculeEntity(val molecule: Molecule, targetSizeM: Float = 0.32f) : Entit
         clearHighlight()
         for (i in indices) {
             if (i !in atomEntities.indices) continue
-            atomEntities[i].components[ModelComponent::class.java] = ModelComponent(SharedResources.sphere, SharedResources.highlightMaterial)
+            atomMeshes[i].enabled = false
+            atomPinks[i].enabled = true
             highlighted.add(i)
         }
     }
 
     fun clearHighlight() {
         for (i in highlighted) {
-            atomEntities[i].components[ModelComponent::class.java] =
-                ModelComponent(SharedResources.sphere, SharedResources.material(molecule.atoms[i].element))
+            atomPinks[i].enabled = false
+            atomMeshes[i].enabled = true
         }
         highlighted.clear()
     }
