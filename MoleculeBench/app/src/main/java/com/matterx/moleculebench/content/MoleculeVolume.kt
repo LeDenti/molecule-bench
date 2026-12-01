@@ -140,10 +140,10 @@ fun MoleculeVolume(bundle: Bundle?) {
                     }
                 },
             ) { content, _ ->
-                val m = MoleculeEntity(molecule, targetSizeM = 0.55f)
+                val m = MoleculeEntity(molecule, targetSizeM = 0.50f)
                 m.components[TransformComponent::class.java]!!.apply {
                     // Lift the molecule above the caption panel at the bottom of the volume.
-                    setPosition(Vector3(0f, 0.12f, 0f))
+                    setPosition(Vector3(0f, 0.17f, 0f))
                     setQuaternion(orientation)
                     setScaleVector(Vector3(zoom))
                 }

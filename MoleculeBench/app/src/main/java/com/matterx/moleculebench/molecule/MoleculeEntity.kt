@@ -83,7 +83,7 @@ internal object SharedResources {
 
 /**
  * Builds a molecule as one root entity whose children are atom spheres and bond cylinders.
- * Coordinates are centred on the molecule's centroid and scaled so the largest extent equals [targetSizeM].
+ * Coordinates are centred on the molecule's centroid and scaled so its bounding sphere has diameter [targetSizeM].
  * Atom children are named "atom-<index>" so later features (highlighting) can find them.
  */
 class MoleculeEntity(val molecule: Molecule, targetSizeM: Float = 0.32f) : Entity() {
@@ -98,11 +98,17 @@ class MoleculeEntity(val molecule: Molecule, targetSizeM: Float = 0.32f) : Entit
         val cx = molecule.atoms.map { it.x }.average().toFloat()
         val cy = molecule.atoms.map { it.y }.average().toFloat()
         val cz = molecule.atoms.map { it.z }.average().toFloat()
-        var extent = 1f
+        // Bounding sphere (farthest atom from the centroid, plus room for the atom ball): the molecule
+        // then stays inside its window whatever way it is turned. An axis-aligned box did not: a long
+        // molecule turned on its diagonal stuck out of the volume.
+        var radiusA = 0.5f
         for (a in molecule.atoms) {
-            extent = max(extent, 2f * max(abs(a.x - cx), max(abs(a.y - cy), abs(a.z - cz))) + 1f)
+            val dx = a.x - cx
+            val dy = a.y - cy
+            val dz = a.z - cz
+            radiusA = max(radiusA, kotlin.math.sqrt(dx * dx + dy * dy + dz * dz) + 0.5f)
         }
-        scaleMPerA = targetSizeM / extent
+        scaleMPerA = targetSizeM / (2f * radiusA)
 
         val startNs = System.nanoTime()
         molecule.atoms.forEachIndexed { i, atom ->
