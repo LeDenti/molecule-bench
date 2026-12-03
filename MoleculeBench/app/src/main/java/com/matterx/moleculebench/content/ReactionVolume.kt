@@ -43,9 +43,17 @@ import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.platform.LengthUnit
+import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import kotlin.math.roundToInt
 
 const val REACTION_WINDOW_ID = "ReactionVolume"
+const val REACTION_WINDOW_SIZE_DP = 1000
+/** Diameter of the reaction scene's bounding sphere, in metres. */
+private const val REACTION_SIZE_M = 0.40f
+/** Gaps kept to the back panel and to the top of the window, in metres. */
+private const val REACTION_BACK_GAP_M = 0.03f
+private const val REACTION_TOP_GAP_M = 0.02f
 private const val FRAMES_PER_SECOND = 2.2f
 private const val DEGREES_PER_PIXEL_R = 0.25f
 
@@ -64,6 +72,12 @@ fun ReactionVolume() {
     var yaw by remember { mutableFloatStateOf(25f) }
     var pitch by remember { mutableFloatStateOf(-10f) }
     val last = reaction.lastFrame.toFloat()
+    // Same placement as single molecules: against the back panel (with room to turn without crossing it)
+    // and just under the top of the (cubic) window, both computed from the window's real size.
+    val converter = LocalPhysicalLengthConverter.current
+    val halfM = remember(converter) { converter.dpToLength(REACTION_WINDOW_SIZE_DP.dp, LengthUnit.Meters) / 2f }
+    val liftM = halfM - REACTION_SIZE_M / 2f - REACTION_TOP_GAP_M
+    val backM = -halfM + REACTION_SIZE_M / 2f + REACTION_BACK_GAP_M
 
     LaunchedEffect(playing) {
         var before = 0L
@@ -100,9 +114,9 @@ fun ReactionVolume() {
                     }
                 },
             ) { content, _ ->
-                val e = ReactionEntity(reaction, targetSizeM = 0.46f)
+                val e = ReactionEntity(reaction, targetSizeM = REACTION_SIZE_M)
                 e.components[TransformComponent::class.java]!!.apply {
-                    setPosition(Vector3(0f, 0.07f, 0f))
+                    setPosition(Vector3(0f, liftM, backM))
                     setEulerAngles(EulerAngles(roll = 0f, pitch = pitch, yaw = yaw))
                 }
                 content.addEntity(e)

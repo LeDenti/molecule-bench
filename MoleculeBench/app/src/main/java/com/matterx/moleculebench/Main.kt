@@ -5,6 +5,7 @@ import com.matterx.moleculebench.content.MOLECULE_WINDOW_ID
 import com.matterx.moleculebench.content.MOLECULE_WINDOW_SIZE_DP
 import com.matterx.moleculebench.content.MoleculeVolume
 import com.matterx.moleculebench.content.REACTION_WINDOW_ID
+import com.matterx.moleculebench.content.REACTION_WINDOW_SIZE_DP
 import com.matterx.moleculebench.content.ReactionVolume
 import com.matterx.moleculebench.content.Shelf
 import com.pico.spatial.ui.design.PicoTheme
@@ -36,7 +37,11 @@ fun mainApp(scope: SpatialAppScope) =
         WindowContainer(
             REACTION_WINDOW_ID,
             form = Form.Volumetric,
-            defaultSize = WindowContainerSize(width = 1000.dp, height = 1000.dp, depth = 1000.dp),
+            defaultSize = WindowContainerSize(
+                width = REACTION_WINDOW_SIZE_DP.dp,
+                height = REACTION_WINDOW_SIZE_DP.dp,
+                depth = REACTION_WINDOW_SIZE_DP.dp,
+            ),
         ) {
             ReactionVolume()
         }

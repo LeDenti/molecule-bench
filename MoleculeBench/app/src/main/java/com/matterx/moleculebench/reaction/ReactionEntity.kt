@@ -18,10 +18,10 @@ import kotlin.math.sqrt
 /**
  * Plays a computed reaction path: atoms move smoothly between frames (linear interpolation of the
  * NEB images), and every bond that exists in any frame has its own cylinder, shown only in the frames
- * where the two atoms are bonded. Bonds therefore break and form on screen exactly where the
+ * where the two atoms are bonded. [targetSizeM] is the diameter of the scene's bounding sphere. Bonds therefore break and form on screen exactly where the
  * calculation says they do.
  */
-class ReactionEntity(val reaction: Reaction, targetSizeM: Float = 0.55f) : Entity() {
+class ReactionEntity(val reaction: Reaction, targetSizeM: Float = 0.40f) : Entity() {
     private val scale: Float
     private val center: FloatArray
     private val atomEntities: List<Entity>
@@ -31,7 +31,8 @@ class ReactionEntity(val reaction: Reaction, targetSizeM: Float = 0.55f) : Entit
 
     init {
         setName("reaction-${reaction.id}")
-        // Centre and size computed over all frames so the scene never leaves the volume.
+        // Centre and size from a bounding sphere over ALL frames: the scene then stays inside its window
+        // at every step of the reaction and whatever way it is turned (as for single molecules).
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var minZ = Float.MAX_VALUE
         var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE; var maxZ = -Float.MAX_VALUE
         for (f in reaction.frames) for (p in f) {
@@ -40,7 +41,14 @@ class ReactionEntity(val reaction: Reaction, targetSizeM: Float = 0.55f) : Entit
             minZ = minOf(minZ, p[2]); maxZ = maxOf(maxZ, p[2])
         }
         center = floatArrayOf((minX + maxX) / 2f, (minY + maxY) / 2f, (minZ + maxZ) / 2f)
-        scale = targetSizeM / (max(maxX - minX, max(maxY - minY, maxZ - minZ)) + 1f)
+        var radiusA = 0.5f
+        for (f in reaction.frames) for (p in f) {
+            val dx = p[0] - center[0]
+            val dy = p[1] - center[1]
+            val dz = p[2] - center[2]
+            radiusA = max(radiusA, sqrt(dx * dx + dy * dy + dz * dz) + 0.5f)
+        }
+        scale = targetSizeM / (2f * radiusA)
 
         atomEntities = reaction.atoms.mapIndexed { i, el ->
             val style = STYLES[el] ?: FALLBACK
