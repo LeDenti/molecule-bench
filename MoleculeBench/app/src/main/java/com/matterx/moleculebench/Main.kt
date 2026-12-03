@@ -2,6 +2,7 @@ package com.matterx.moleculebench
 
 import androidx.compose.ui.unit.dp
 import com.matterx.moleculebench.content.MOLECULE_WINDOW_ID
+import com.matterx.moleculebench.content.MOLECULE_WINDOW_SIZE_DP
 import com.matterx.moleculebench.content.MoleculeVolume
 import com.matterx.moleculebench.content.REACTION_WINDOW_ID
 import com.matterx.moleculebench.content.ReactionVolume
@@ -23,7 +24,11 @@ fun mainApp(scope: SpatialAppScope) =
         WindowContainer(
             MOLECULE_WINDOW_ID,
             form = Form.Volumetric,
-            defaultSize = WindowContainerSize(width = 900.dp, height = 900.dp, depth = 900.dp),
+            defaultSize = WindowContainerSize(
+                width = MOLECULE_WINDOW_SIZE_DP.dp,
+                height = MOLECULE_WINDOW_SIZE_DP.dp,
+                depth = MOLECULE_WINDOW_SIZE_DP.dp,
+            ),
         ) {
             MoleculeVolume(this.bundle)
         }

@@ -45,9 +45,17 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialRotateGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
+import com.pico.spatial.ui.platform.LengthUnit
+import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import kotlinx.coroutines.launch
 
 private const val DEGREES_PER_PIXEL = 0.25f
+/** Width, height and depth of a molecule window, in dp (used by Main.kt too). */
+const val MOLECULE_WINDOW_SIZE_DP = 900
+/** Diameter of the molecule's bounding sphere at zoom 1, in metres. */
+private const val MOLECULE_SIZE_M = 0.50f
+/** Gap kept between the back of the molecule and the window's back panel, in metres. */
+private const val BACK_GAP_M = 0.03f
 private const val IDLE_DEGREES_PER_SECOND = 12f
 private const val MIN_ZOOM = 0.4f
 private const val MAX_ZOOM = 2.5f
@@ -72,6 +80,13 @@ private val QUESTIONS = listOf(
 @Composable
 fun MoleculeVolume(bundle: Bundle?) {
     val context = LocalContext.current
+    // 3D content is centred in the window's depth while the panel and caption sit at the back, so a
+    // molecule at z = 0 floated about 0.4 m in front of its panel when seen from the side. Push it back
+    // until its bounding sphere nearly touches the panel; a bigger zoom brings it forward again.
+    val converter = LocalPhysicalLengthConverter.current
+    val halfDepthM = remember(converter) {
+        converter.dpToLength(MOLECULE_WINDOW_SIZE_DP.dp, LengthUnit.Meters) / 2f
+    }
     val scope = rememberCoroutineScope()
     val molecule = remember {
         val id = bundle?.getString(MOLECULE_ID_KEY) ?: "caffeine"
@@ -135,15 +150,16 @@ fun MoleculeVolume(bundle: Bundle?) {
                 },
                 update = { _, _ ->
                     entity.value?.components?.get(TransformComponent::class.java)?.apply {
+                        setPosition(Vector3(0f, 0.17f, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
                         setQuaternion(orientation)
                         setScaleVector(Vector3(zoom))
                     }
                 },
             ) { content, _ ->
-                val m = MoleculeEntity(molecule, targetSizeM = 0.50f)
+                val m = MoleculeEntity(molecule, targetSizeM = MOLECULE_SIZE_M)
                 m.components[TransformComponent::class.java]!!.apply {
                     // Lift the molecule above the caption panel at the bottom of the volume.
-                    setPosition(Vector3(0f, 0.17f, 0f))
+                    setPosition(Vector3(0f, 0.17f, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
                     setQuaternion(orientation)
                     setScaleVector(Vector3(zoom))
                 }
