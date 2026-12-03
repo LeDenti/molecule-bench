@@ -53,7 +53,7 @@ private const val DEGREES_PER_PIXEL = 0.25f
 /** Width, height and depth of a molecule window, in dp (used by Main.kt too). */
 const val MOLECULE_WINDOW_SIZE_DP = 900
 /** Diameter of the molecule's bounding sphere at zoom 1, in metres. */
-private const val MOLECULE_SIZE_M = 0.44f
+private const val MOLECULE_SIZE_M = 0.40f
 /** Gap kept between the top of the molecule and the top of the window, in metres. */
 private const val TOP_GAP_M = 0.02f
 /** Gap kept between the back of the molecule and the window's back panel, in metres. */
