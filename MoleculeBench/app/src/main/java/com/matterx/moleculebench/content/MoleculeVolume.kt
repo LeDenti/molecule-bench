@@ -53,7 +53,9 @@ private const val DEGREES_PER_PIXEL = 0.25f
 /** Width, height and depth of a molecule window, in dp (used by Main.kt too). */
 const val MOLECULE_WINDOW_SIZE_DP = 900
 /** Diameter of the molecule's bounding sphere at zoom 1, in metres. */
-private const val MOLECULE_SIZE_M = 0.50f
+private const val MOLECULE_SIZE_M = 0.44f
+/** Gap kept between the top of the molecule and the top of the window, in metres. */
+private const val TOP_GAP_M = 0.02f
 /** Gap kept between the back of the molecule and the window's back panel, in metres. */
 private const val BACK_GAP_M = 0.03f
 private const val IDLE_DEGREES_PER_SECOND = 12f
@@ -87,6 +89,9 @@ fun MoleculeVolume(bundle: Bundle?) {
     val halfDepthM = remember(converter) {
         converter.dpToLength(MOLECULE_WINDOW_SIZE_DP.dp, LengthUnit.Meters) / 2f
     }
+    // The window is a cube, so its half-height equals its half-depth. Put the top of the bounding sphere
+    // just under the top of the window: at y = 0.17 m a standing caffeine stuck out by about 5 cm.
+    val liftM = halfDepthM - MOLECULE_SIZE_M / 2f - TOP_GAP_M
     val scope = rememberCoroutineScope()
     val molecule = remember {
         val id = bundle?.getString(MOLECULE_ID_KEY) ?: "caffeine"
@@ -150,7 +155,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                 },
                 update = { _, _ ->
                     entity.value?.components?.get(TransformComponent::class.java)?.apply {
-                        setPosition(Vector3(0f, 0.17f, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
+                        setPosition(Vector3(0f, liftM, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
                         setQuaternion(orientation)
                         setScaleVector(Vector3(zoom))
                     }
@@ -159,7 +164,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                 val m = MoleculeEntity(molecule, targetSizeM = MOLECULE_SIZE_M)
                 m.components[TransformComponent::class.java]!!.apply {
                     // Lift the molecule above the caption panel at the bottom of the volume.
-                    setPosition(Vector3(0f, 0.17f, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
+                    setPosition(Vector3(0f, liftM, -halfDepthM + MOLECULE_SIZE_M / 2f * zoom + BACK_GAP_M))
                     setQuaternion(orientation)
                     setScaleVector(Vector3(zoom))
                 }
