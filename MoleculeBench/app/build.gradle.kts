@@ -25,6 +25,8 @@ android {
 
     buildTypes {
         release {
+            // Contest build: signed with the standard Android debug key so judges can install it as is.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
