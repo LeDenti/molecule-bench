@@ -82,6 +82,7 @@ private val QUESTIONS = listOf(
 @Composable
 fun MoleculeVolume(bundle: Bundle?) {
     val context = LocalContext.current
+    remember { Sounds.init(context) }
     // 3D content is centred in the window's depth while the panel and caption sit at the back, so a
     // molecule at z = 0 floated about 0.4 m in front of its panel when seen from the side. Push it back
     // until its bounding sphere nearly touches the panel; a bigger zoom brings it forward again.
@@ -130,6 +131,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                         if (index < 0) return@detectSpatialTapGesture
                         spinning = false
                         m.highlight(listOf(index))
+                        Sounds.pop()
                         val symbol = m.molecule.atoms[index].element
                         val bonded = m.molecule.bonds.count { it.a == index || it.b == index }
                         caption = "Atom ${index + 1}: ${ELEMENT_NAMES[symbol] ?: symbol} ($symbol), " +
@@ -210,6 +212,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                             val group = molecule.groups[i]
                             Button(onClick = {
                                 light(group.atoms)
+                                Sounds.pop()
                                 caption = "${labels[i]}: ${group.atoms.size} atoms lit."
                             }) { Text(text = labels[i], fontSize = 16.sp) }
                         }
@@ -229,6 +232,7 @@ fun MoleculeVolume(bundle: Bundle?) {
                                 AskClient.ask(molecule.id, question)
                                     .onSuccess { answer ->
                                         light(answer.atoms)
+                                        Sounds.chime()
                                         caption = answer.text
                                     }
                                     .onFailure { caption = "No answer (${it.message}). ${molecule.about}" }

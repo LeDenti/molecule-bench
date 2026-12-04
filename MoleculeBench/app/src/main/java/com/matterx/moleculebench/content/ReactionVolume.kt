@@ -65,6 +65,7 @@ private const val DEGREES_PER_PIXEL_R = 0.25f
 @Composable
 fun ReactionVolume() {
     val context = LocalContext.current
+    remember { Sounds.init(context) }
     val reaction = remember { Reaction.load(context, "reaction_aspirin.json") }
     val entity = remember { mutableStateOf<ReactionEntity?>(null) }
     var t by remember { mutableFloatStateOf(0f) }
@@ -135,6 +136,7 @@ fun ReactionVolume() {
                     Button(onClick = {
                         if (t >= last) t = 0f
                         playing = !playing
+                        Sounds.pop()
                     }) { Text(text = if (playing) "Pause" else "Play", fontSize = 17.sp) }
                     Button(onClick = { playing = false; t = reaction.peakIndex.toFloat() }) {
                         Text(text = "Top of the hill", fontSize = 17.sp)
