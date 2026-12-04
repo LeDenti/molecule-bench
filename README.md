@@ -13,6 +13,8 @@ Each one opens in its own 3D volumetric window, so you can set several side by s
 - **Tap an atom.** The atom glows, and the panel tells you its element and how many bonds it has.
 - **Light up a functional group.** Each molecule has buttons for the groups found in its structure: hydroxyl, carboxylic acid, ester, amide, amine, aromatic ring, strained four-membered ring and so on. Tapping one lights its atoms in bright pink, a colour no element uses.
 - **Ask Claude.** The answer is two sentences, and **the atoms Claude talks about light up in 3D**. The model drives the scene: it returns atom indices, and the relay checks each one before the app lights it.
+- **Watch a reaction happen.** Aspirin + water → salicylic acid + acetic acid, on a reaction path computed with GFN2-xTB (implicit water) and a climbing-image nudged elastic band (`outils/reaction_aspirine.py`). Atoms move between the computed images, bonds break and form where the calculation puts them, and an energy curve follows (38.6 kcal/mol barrier, +1.9 kcal/mol net). Press Play, jump to the top of the hill, or drag along the curve.
+- **Hear it.** A soft pop on taps and a chime when Claude's answer arrives, both synthesised from scratch (`outils/sons.py`).
 - **Use it offline.** Every molecule ships with a short, hand-checked explanation and its detected groups, so the app works without a network.
 
 The app teaches chemistry only. It gives no doses, no medical advice and no drug interactions. Claude is told to send such questions to a pharmacist or a doctor.
@@ -26,6 +28,26 @@ The app teaches chemistry only. It gives no doses, no medical advice and no drug
 | Relay | `relay/` | A small Node service in front of the Claude API (`claude-opus-5-5`, structured JSON output, low effort). It keeps its own copy of the molecules and rate-limits requests. **The API key lives only on the relay host.** |
 
 Performance: meshes, materials and hit shapes are created once and shared by every molecule. On the emulator, a window then opens in about 0.2 s; it took 2.6 s before this sharing.
+
+## Install the contest build
+
+The APK is attached to the GitHub release **v1.0.0** (`molecule-bench-1.0.apk`, signed with the standard Android debug key).
+
+```bash
+pico-cli emulator start
+pico-cli app install molecule-bench-1.0.apk
+pico-cli app launch com.matterx.moleculebench
+```
+
+Try this:
+1. On the shelf, pick **Aspirin**.
+2. Drag the molecule to turn it, and tap an atom.
+3. Tap **Carboxylic acid**, then **Ask: Which part does the main job?**
+4. Back on the shelf, open **Live reaction** and press **Play**.
+
+The first Claude answer can take up to 50 s while the free relay wakes up.
+
+Checked on PICO Emulator 6.2.1: all 24 molecules and the live reaction open with no crash (`outils/verifier_tout.sh`).
 
 ## Build and run
 
@@ -53,7 +75,7 @@ npm test
 
 ## AI tools used
 
-- **Claude Code** (Claude Opus 5.5), with the PICO CLI plugin, wrote and debugged the app, the data scripts and the relay.
+- **Claude Code** (Claude Opus 5.5), with the PICO CLI plugin, wrote and debugged the app, the data scripts, the reaction calculation and the relay. It built, installed and checked each version on the PICO Emulator by itself, using spatial screenshots and logcat. A second Claude Code session tested the gestures with the mouse and found two real bugs: hit shapes that ignored scale, and a released shared material.
 - **Claude Opus 5.5** answers the learners' questions inside the app, through the relay.
 
 ## Credits
