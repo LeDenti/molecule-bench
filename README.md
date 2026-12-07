@@ -31,11 +31,11 @@ Performance: meshes, materials and hit shapes are created once and shared by eve
 
 ## Install the contest build
 
-The APK is attached to the GitHub release **v1.0.0** (`molecule-bench-1.0.apk`, signed with the standard Android debug key).
+The APK is attached to the GitHub release **v1.0.1** (`molecule-bench-1.0.1.apk`, signed with the standard Android debug key).
 
 ```bash
 pico-cli emulator start
-pico-cli app install molecule-bench-1.0.apk
+pico-cli app install molecule-bench-1.0.1.apk
 pico-cli app launch com.matterx.moleculebench
 ```
 
