@@ -169,8 +169,8 @@ def main():
         "name": "Aspirin + water → salicylic acid + acetic acid",
         "method": "GFN2-xTB (tblite) with implicit water (ALPB); climbing-image NEB (ASE), global band refined around the barrier",
         "converged": bool(converge),
-        "note": "One water molecule and no catalyst: the computed barrier is higher than in a real bottle, "
-                "where acid, base or extra water molecules help move the proton.",
+        "note": "One water molecule and no catalyst, so this barrier is far above lab measurements near neutral pH "
+                "(about 16 kcal/mol), where aspirin's own carboxylate and extra water molecules help move the proton.",
         "atoms": symboles,
         "frames": [np.round(im.get_positions(), 4).tolist() for im in images],
         "bonds": [liaisons(symboles, im.get_positions()) for im in images],
