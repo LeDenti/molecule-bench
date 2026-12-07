@@ -4,7 +4,7 @@
 
 Molecule Bench is a spatial app for the PICO Platform (PICO OS 6), built with the PICO Spatial SDK in Kotlin.
 A flat shelf lists 24 molecules from everyday life: water, caffeine, aspirin, vanillin, capsaicin, glucose, cholesterol, penicillin G and more.
-Each one opens in its own 3D volumetric window, so you can set several side by side in your room and compare them.
+Each one opens in its own 3D volumetric window: the first to the right of the shelf, each next one to the right of the last, so several sit side by side in your room and you can compare them.
 
 ## What you can do
 
@@ -31,11 +31,11 @@ Performance: meshes, materials and hit shapes are created once and shared by eve
 
 ## Install the contest build
 
-The APK is attached to the GitHub release **v1.0.1** (`molecule-bench-1.0.1.apk`, signed with the standard Android debug key).
+The APK is attached to the GitHub release **v1.0.2** (`molecule-bench-1.0.2.apk`, signed with the standard Android debug key).
 
 ```bash
 pico-cli emulator start
-pico-cli app install molecule-bench-1.0.1.apk
+pico-cli app install molecule-bench-1.0.2.apk
 pico-cli app launch com.matterx.moleculebench
 ```
 
